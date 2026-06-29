@@ -1,61 +1,92 @@
 pipeline {
     agent any
+
     environment {
-        IMAGE_NAME = 'demo-static-website'
-        CONTAINER_NAME = 'demo-website-container'
-        HOST_PORT = '8080'
-        CONTAINER_PORT = '80'
+        IMAGE_NAME = "demo-static-website"
+        CONTAINER_NAME = "demo-website-container"
+        HOST_PORT = "8081"
+        CONTAINER_PORT = "80"
     }
+
     stages {
-        stage('Checkout') {
+
+        stage('Checkout Source Code') {
             steps {
-                echo 'Pulling source code...'
-                checkout scm
+                echo 'Cloning GitHub Repository...'
+                git branch: 'master',
+                    url: 'https://github.com/uzmanaaz2024/jenkins-project-2.git'
             }
         }
+
         stage('Build Docker Image') {
             steps {
-                echo "Building Docker image: ${IMAGE_NAME}"
-                sh "docker build -t ${IMAGE_NAME}:latest ."
+                echo 'Building Docker Image...'
+                sh """
+                    docker build -t ${IMAGE_NAME}:latest .
+                """
             }
         }
+
         stage('Stop Existing Container') {
             steps {
-                echo 'Stopping and removing existing container if present...'
+                echo 'Stopping old container if it exists...'
                 sh """
                     docker stop ${CONTAINER_NAME} || true
                     docker rm ${CONTAINER_NAME} || true
                 """
             }
         }
-        stage('Run Container') {
+
+        stage('Run Docker Container') {
             steps {
-                echo "Starting container on port ${HOST_PORT}..."
+                echo 'Starting Docker Container...'
                 sh """
                     docker run -d \
-                        --name ${CONTAINER_NAME} \
-                        -p ${HOST_PORT}:${CONTAINER_PORT} \
-                        ${IMAGE_NAME}:latest
+                    --name ${CONTAINER_NAME} \
+                    -p ${HOST_PORT}:${CONTAINER_PORT} \
+                    --restart unless-stopped \
+                    ${IMAGE_NAME}:latest
                 """
             }
         }
+
         stage('Health Check') {
             steps {
-                echo 'Verifying deployment...'
-                sh 'sleep 3'
-                sh "curl -f http://localhost:${HOST_PORT} || exit 1"
-                echo 'Website is live!'
+                echo 'Waiting for application to start...'
+                sh 'sleep 5'
+
+                echo 'Checking application...'
+                sh """
+                    curl -f http://localhost:${HOST_PORT}
+                """
             }
         }
     }
+
     post {
+
         success {
-            echo "Deployment successful! Access at http://<server-ip>:${HOST_PORT}"
+            echo '========================================='
+            echo 'Deployment Successful!'
+            echo "Website URL: http://13.206.69.239:${HOST_PORT}"
+            echo '========================================='
         }
+
         failure {
-            echo 'Deployment failed. Check logs above.'
-            sh "docker logs ${CONTAINER_NAME} || true"
+            echo 'Deployment Failed!'
+
+            sh """
+                echo "===== Docker Containers ====="
+                docker ps -a || true
+
+                echo "===== Docker Images ====="
+                docker images || true
+
+                echo "===== Docker Logs ====="
+                docker logs ${CONTAINER_NAME} || true
+            """
         }
+
         always {
             cleanWs()
         }
