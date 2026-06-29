@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jenkins Docker Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Jenkins + Docker Demo</h1>
+            <p class="subtitle">Successfully deployed via CI/CD pipeline</p>
+        </header>
+        <main>
+            <div class="status-card">
+                <div class="status-icon">✅</div>
+                <h2>Deployment Successful</h2>
+                <p>This static website is running inside a Docker container, built and deployed by Jenkins.</p>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <h3>🐳 Docker</h3>
+                    <p>Containerized with nginx:alpine</p>
+                </div>
+                <div class="info-item">
+                    <h3>🔧 Jenkins</h3>
+                    <p>Automated build & deploy</p>
+                </div>
+                <div class="info-item">
+                    <h3>📦 nginx</h3>
+                    <p>Lightweight web server</p>
+                </div>
+            </div>
+            <div class="timestamp">
+                <p>Page loaded: <span id="timestamp"></span></p>
+                <button id="refresh-btn">Refresh Time</button>
+            </div>
+        </main>
+        <footer>
+            <p>Demo Project &copy; 2026</p>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
